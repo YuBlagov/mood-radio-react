@@ -132,18 +132,26 @@ export async function getLikedTracks(limit = 50) {
   }));
 }
 
+// Liked Songs save/remove/check go through the generic /me/library
+// endpoints, which take Spotify URIs. Spotify removed the track-specific
+// PUT/DELETE /me/tracks and /me/tracks/contains in February 2026 — calling
+// them now fails, so the heart button never updated Liked Songs.
+function libraryTrackQuery(trackId) {
+  return `uris=${encodeURIComponent(`spotify:track:${trackId}`)}`;
+}
+
 // Whether a track is already in the user's Liked Songs.
 export async function isTrackSaved(trackId) {
-  const data = await apiFetch(`/me/tracks/contains?ids=${trackId}`);
+  const data = await apiFetch(`/me/library/contains?${libraryTrackQuery(trackId)}`);
   return Boolean(data?.[0]);
 }
 
 export async function saveTrack(trackId) {
-  await apiFetch(`/me/tracks?ids=${trackId}`, { method: "PUT" });
+  await apiFetch(`/me/library?${libraryTrackQuery(trackId)}`, { method: "PUT" });
 }
 
 export async function removeSavedTrack(trackId) {
-  await apiFetch(`/me/tracks?ids=${trackId}`, { method: "DELETE" });
+  await apiFetch(`/me/library?${libraryTrackQuery(trackId)}`, { method: "DELETE" });
 }
 
 // Turns shuffle on/off for the current playback session.
