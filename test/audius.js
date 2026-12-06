@@ -7,6 +7,23 @@ const queryInput = document.querySelector("#query");
 const statusEl = document.querySelector("#status");
 const resultsEl = document.querySelector("#results");
 
+const decks = {
+    a: { audio: document.querySelector("#audio-a"), titleEl: document.querySelector("#title-a") },
+    b: { audio: document.querySelector("#audio-b"), titleEl: document.querySelector("#title-b") },
+};
+
+function loadToDeck(deckKey, track) {
+    const deck = decks[deckKey];
+    deck.titleEl.textContent = `${track.title} · ${track.artist}`;
+    deck.audio.src = track.streamUrl;
+    deck.audio.play().catch((err) => {
+        // A newer src interrupted this load: expected, not a failure.
+        if (err.name === "AbortError") return;
+        console.error(err);
+        statusEl.textContent = `Deck ${deckKey.toUpperCase()} could not start playing.`;
+    });
+}
+
 // Tracks from the latest search, by id, so a button click can find its track.
 const tracksById = new Map();
 
@@ -108,5 +125,5 @@ resultsEl.addEventListener("click", (event) => {
     const button = event.target.closest("button[data-deck]");
     if (!button) return;
     const track = tracksById.get(button.dataset.id);
-    console.log(`Load to deck ${button.dataset.deck.toUpperCase()}:`, track);
+    if (track) loadToDeck(button.dataset.deck, track);
 });
