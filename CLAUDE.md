@@ -52,7 +52,7 @@ what to fix, and why.
 - `src/audio/`: the mixer engine (decks, gains, crossfader). No React inside.
 - `src/scene/`: React Three Fiber components (Room, Shelf, Sleeve, Controller, JogWheel, Screen, LightWall).
 - `src/ui/`: HTML overlay and the accessible panel (deck info, play/pause, crossfader input, hidden shelf list).
-- `src/moods.js`: moods, colours, search phrases, plus curated Audius track IDs per mood.
+- `src/moods.js`: moods and colours (the face of the project), plus for each mood the Audius filters behind it (exact Audius `mood` and `genre` strings) and curated track IDs. Favorites is not on the shelf; it appears only after Connect Spotify.
 
 ## Rules
 - Secrets never in client code. Audius read endpoints need no key; Spotify uses PKCE (already in repo).
