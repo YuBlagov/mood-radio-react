@@ -11,8 +11,29 @@ const decks = {
     a: { audio: document.querySelector("#audio-a"), titleEl: document.querySelector("#title-a") },
     b: { audio: document.querySelector("#audio-b"), titleEl: document.querySelector("#title-b") },
 };
+// Created on the first click: browsers only let audio start after a user gesture.
+let audioCtx = null;
+
+// Routes each deck's <audio> through Web Audio: element → source → gain → speakers.
+function ensureAudioGraph() {
+    if (audioCtx) {
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        return;
+    }
+    audioCtx = new AudioContext();
+    for (const deck of Object.values(decks)) {
+        // createMediaElementSource works only once per element, so the graph is built once.
+        const source = audioCtx.createMediaElementSource(deck.audio);
+        deck.gainNode = audioCtx.createGain();
+        source.connect(deck.gainNode).connect(audioCtx.destination);
+    }
+}
+
+// Debug only: lets you poke the decks from the DevTools console.
+window.decks = decks;
 
 function loadToDeck(deckKey, track) {
+    ensureAudioGraph();
     const deck = decks[deckKey];
     deck.titleEl.textContent = `${track.title} · ${track.artist}`;
     deck.audio.src = track.streamUrl;
