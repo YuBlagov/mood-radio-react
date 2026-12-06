@@ -38,12 +38,18 @@ function loadToDeck(deckKey, track) {
     const deck = decks[deckKey];
     deck.titleEl.textContent = `${track.title} · ${track.artist}`;
     deck.audio.src = track.streamUrl;
-    deck.audio.play().catch((err) => {
-        // A newer src interrupted this load: expected, not a failure.
-        if (err.name === "AbortError") return;
-        console.error(err);
-        statusEl.textContent = `Deck ${deckKey.toUpperCase()} could not start playing.`;
-    });
+    deck.audio
+        .play()
+        .then(() => {
+            // Replaces any old message, including a stale error from an earlier try.
+            statusEl.textContent = `Deck ${deckKey.toUpperCase()} is playing.`;
+        })
+        .catch((err) => {
+            // A newer src interrupted this load: expected, not a failure.
+            if (err.name === "AbortError") return;
+            console.error(err);
+            statusEl.textContent = `Deck ${deckKey.toUpperCase()} could not start playing.`;
+        });
 }
 
 // Tracks from the latest search, by id, so a button click can find its track.
