@@ -27,6 +27,7 @@ function ensureAudioGraph() {
         deck.gainNode = audioCtx.createGain();
         source.connect(deck.gainNode).connect(audioCtx.destination);
     }
+    applyCrossfader();
 }
 
 // Debug only: lets you poke the decks from the DevTools console.
@@ -148,3 +149,21 @@ resultsEl.addEventListener("click", (event) => {
     const track = tracksById.get(button.dataset.id);
     if (track) loadToDeck(button.dataset.deck, track);
 });
+const crossfader = document.querySelector("#crossfader");
+const gainsEl = document.querySelector("#gains");
+
+// Equal-power crossfade: gainA² + gainB² = 1 at every position, so the mix never dips.
+function applyCrossfader() {
+    const x = crossfader.value / 100; // 0 = only A, 1 = only B
+    const gainA = Math.cos((x * Math.PI) / 2);
+    const gainB = Math.sin((x * Math.PI) / 2);
+    gainsEl.textContent = `gainA = ${gainA.toFixed(3)}, gainB = ${gainB.toFixed(3)}`;
+
+    if (!audioCtx) return; // no graph yet: ensureAudioGraph applies it once built
+    // Short glide instead of a hard jump, so fast slider moves don't click.
+    decks.a.gainNode.gain.setTargetAtTime(gainA, audioCtx.currentTime, 0.01);
+    decks.b.gainNode.gain.setTargetAtTime(gainB, audioCtx.currentTime, 0.01);
+}
+
+crossfader.addEventListener("input", applyCrossfader);
+applyCrossfader();
