@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Audius two-deck test</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: system-ui, sans-serif;
+      background: #1a1e29;
+      color: #e3e7ee;
+    }
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      display: grid;
+      gap: 24px;
+    }
+    form {
+      display: flex;
+      gap: 8px;
+    }
+    input[type="search"] {
+      flex: 1;
+      padding: 10px 12px;
+      font-size: 16px;
+    }
+    button {
+      padding: 8px 14px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    #results {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+    .decks {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .deck {
+      background: #262b39;
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .deck h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+    .deck audio {
+      width: 100%;
+    }
+    .mixer label {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 12px;
+      align-items: center;
+      font-weight: 700;
+    }
+    .mixer input {
+      width: 100%;
+    }
+    #status {
+      min-height: 1.5em;
+      color: #a7aec2;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Audius two-deck test</h1>
+
+    <form id="search-form">
+      <input id="query" type="search" placeholder="Search Audius tracks (e.g. lofi)" aria-label="Search Audius tracks" />
+      <button type="submit">Search</button>
+    </form>
+
+    <p id="status" aria-live="polite"></p>
+
+    <ul id="results"></ul>
+
+    <section class="decks">
+      <div class="deck">
+        <h2>Deck A</h2>
+        <p id="title-a">Empty</p>
+        <audio id="audio-a" controls crossorigin="anonymous"></audio>
+      </div>
+      <div class="deck">
+        <h2>Deck B</h2>
+        <p id="title-b">Empty</p>
+        <audio id="audio-b" controls crossorigin="anonymous"></audio>
+      </div>
+    </section>
+
+    <section class="mixer">
+      <label>
+        A
+        <input id="crossfader" type="range" min="0" max="100" value="50" aria-label="Crossfader, A to B" />
+        B
+      </label>
+      <p id="gains">gainA = –, gainB = –</p>
+    </section>
+  </main>
+</body>
+</html>
