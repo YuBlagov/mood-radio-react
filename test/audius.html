@@ -72,8 +72,30 @@
       min-height: 1.5em;
       color: #a7aec2;
     }
+     .result {
+      display: grid;
+      grid-template-columns: 48px 1fr auto auto;
+      gap: 12px;
+      align-items: center;
+      background: #262b39;
+      border-radius: 8px;
+      padding: 8px;
+    }
+    .result img {
+      border-radius: 4px;
+      background: #3a4052;
+    }
+    .result strong,
+    .result span {
+      display: block;
+    }
+    .result span {
+      font-size: 13px;
+      color: #a7aec2;
+    }
   </style>
 </head>
+<script type="module" src="./audius.js"></script>
 <body>
   <main>
     <h1>Audius two-deck test</h1>

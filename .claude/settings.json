@@ -1,5 +1,9 @@
 {
   "permissions": {
-    "deny": ["Edit", "Write", "NotebookEdit", "Bash(git commit *)", "Bash(git push *)"]
+    "deny": [
+      "NotebookEdit",
+      "Bash(git commit *)",
+      "Bash(git push *)"
+    ]
   }
 }
