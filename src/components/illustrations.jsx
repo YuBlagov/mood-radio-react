@@ -134,7 +134,7 @@ export const ILLUSTRATIONS = {
   romantic: RomanticIllustration,
   focus: FocusIllustration,
   party: PartyIllustration,
-  yoga: YogaIllustration,
+  calm: YogaIllustration,
   nostalgic: NostalgicIllustration,
   favorites: FavoritesIllustration,
 };
