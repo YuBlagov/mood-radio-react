@@ -6,12 +6,17 @@ function createDeck() {
   // Without CORS mode the MediaElementSource would output pure silence.
   audio.crossOrigin = "anonymous";
   audio.preload = "auto";
-  return { audio, gainNode: null, track: null };
+  return { audio, gainNode: null, track: null, volume: 1 };
+}
+
+function clamp01(value) {
+  return Math.min(1, Math.max(0, value));
 }
 
 export function createMixer() {
   const decks = { a: createDeck(), b: createDeck() };
   let audioCtx = null;
+  let crossfader = 0.5;
 
   // Browsers block audio until the user interacts with the page, so the graph
   // is built lazily on the first load/play, which always comes from a click or key.
@@ -23,6 +28,7 @@ export function createMixer() {
         deck.gainNode = audioCtx.createGain();
         source.connect(deck.gainNode).connect(audioCtx.destination);
       }
+      applyGains();
     }
     if (audioCtx.state === "suspended") audioCtx.resume();
   }
@@ -56,5 +62,29 @@ export function createMixer() {
     return play(deckKey);
   }
 
-  return { loadTrack, play, pause };
+  // Equal-power crossfade: at the centre both decks sit at ~0.707, not 0.5,
+  // so the mix stays equally loud while one mood fades into the other.
+  function applyGains() {
+    if (!audioCtx) return;
+    const angle = (crossfader * Math.PI) / 2;
+    const gainA = Math.cos(angle) * decks.a.volume;
+    const gainB = Math.sin(angle) * decks.b.volume;
+    const now = audioCtx.currentTime;
+    // Glide over ~30 ms instead of jumping: an instant gain change clicks.
+    decks.a.gainNode.gain.setTargetAtTime(gainA, now, 0.01);
+    decks.b.gainNode.gain.setTargetAtTime(gainB, now, 0.01);
+  }
+
+  // x = 0 is full deck A, x = 1 is full deck B.
+  function setCrossfader(x) {
+    crossfader = clamp01(x);
+    applyGains();
+  }
+
+  function setVolume(deckKey, volume) {
+    getDeck(deckKey).volume = clamp01(volume);
+    applyGains();
+  }
+
+  return { loadTrack, play, pause, setCrossfader, setVolume };
 }
