@@ -17,6 +17,39 @@ export function createMixer() {
   const decks = { a: createDeck(), b: createDeck() };
   let audioCtx = null;
   let crossfader = 0.5;
+  const listeners = new Set();
+
+  function buildSnapshot() {
+    const deckState = (deck) => ({
+      track: deck.track,
+      playing: !deck.audio.paused,
+      volume: deck.volume
+    });
+    return {
+      decks: {
+        a: deckState(decks.a),
+        b: deckState(decks.b)
+      },
+      crossfader
+    };
+  }
+
+  // React's useSyncExternalStore needs getState to return the same object until
+  // something really changes, so the snapshot is rebuilt only in notify().
+  let snapshot = buildSnapshot();
+
+  function notify() {
+    snapshot = buildSnapshot();
+    for (const listener of listeners) listener(snapshot);
+  }
+
+  // The <audio> element is the source of truth for play/pause: its events also
+  // catch a track ending or the OS media keys pausing it, not only our calls.
+  for (const deck of Object.values(decks)) {
+    for (const type of ["play", "pause", "ended"]) {
+      deck.audio.addEventListener(type, notify);
+    }
+  }
 
   // Browsers block audio until the user interacts with the page, so the graph
   // is built lazily on the first load/play, which always comes from a click or key.
@@ -59,6 +92,7 @@ export function createMixer() {
     const deck = getDeck(deckKey);
     deck.track = track;
     deck.audio.src = track.streamUrl;
+    notify();
     return play(deckKey);
   }
 
@@ -79,12 +113,24 @@ export function createMixer() {
   function setCrossfader(x) {
     crossfader = clamp01(x);
     applyGains();
+    notify();
   }
 
   function setVolume(deckKey, volume) {
     getDeck(deckKey).volume = clamp01(volume);
     applyGains();
+    notify();
   }
 
-  return { loadTrack, play, pause, setCrossfader, setVolume };
+  function getState() {
+    return snapshot;
+  }
+
+  // Returns an unsubscribe function: exactly what a React effect cleanup expects.
+  function subscribe(listener) {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+  }
+
+  return { loadTrack, play, pause, setCrossfader, setVolume, getState, subscribe };
 }
