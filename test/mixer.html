@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mixer engine test</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <style>
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: system-ui, sans-serif;
+      background: #1a1e29;
+      color: #e3e7ee;
+    }
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      display: grid;
+      gap: 24px;
+    }
+    h1 {
+      margin: 0;
+    }
+    button {
+      padding: 8px 14px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+    #moods {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 8px;
+    }
+    .mood {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #262b39;
+      /* Each mood sets --mood-color from moods.js. */
+      border-left: 6px solid var(--mood-color);
+    }
+    .mood span {
+      flex: 1;
+    }
+    .decks {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .deck {
+      display: grid;
+      gap: 8px;
+      background: #262b39;
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .deck h2,
+    .deck p {
+      margin: 0;
+    }
+    label {
+      display: grid;
+      gap: 4px;
+    }
+    input[type="range"] {
+      width: 100%;
+    }
+    pre {
+      margin: 0;
+      padding: 12px;
+      border-radius: 8px;
+      background: #11141c;
+      font-size: 12px;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Mixer engine test</h1>
+    <p id="status" aria-live="polite">Pick a mood and load it onto a deck.</p>
+
+    <ul id="moods"></ul>
+
+    <div class="decks">
+      <section class="deck" aria-labelledby="deck-a-heading">
+        <h2 id="deck-a-heading">Deck A</h2>
+        <p id="title-a">Empty</p>
+        <button type="button" class="toggle" data-deck="a" disabled>Play</button>
+        <label>
+          Volume A
+          <input type="range" class="volume" data-deck="a" min="0" max="100" value="100" />
+        </label>
+      </section>
+
+      <section class="deck" aria-labelledby="deck-b-heading">
+        <h2 id="deck-b-heading">Deck B</h2>
+        <p id="title-b">Empty</p>
+        <button type="button" class="toggle" data-deck="b" disabled>Play</button>
+        <label>
+          Volume B
+          <input type="range" class="volume" data-deck="b" min="0" max="100" value="100" />
+        </label>
+      </section>
+    </div>
+
+    <label>
+      Crossfader (A ← → B)
+      <input type="range" id="crossfader" min="0" max="100" value="50" />
+    </label>
+
+    <h2>getState()</h2>
+    <pre id="state"></pre>
+  </main>
+
+  <script type="module" src="./mixer-page.js"></script>
+</body>
+</html>
