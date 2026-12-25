@@ -6,16 +6,34 @@ function createDeck() {
   // Without CORS mode the MediaElementSource would output pure silence.
   audio.crossOrigin = "anonymous";
   audio.preload = "auto";
-  return { audio, gainNode: null, track: null, volume: 1 };
+  return { audio, gainNode: null, meter: null, track: null, volume: 1 };
 }
 
 function clamp01(value) {
   return Math.min(1, Math.max(0, value));
 }
 
+// Measures how loud a signal is right now as RMS: 0 is silence, ~0.3 is loud music.
+function createLevelMeter(audioCtx) {
+  const analyser = audioCtx.createAnalyser();
+  analyser.fftSize = 1024;
+  // One buffer reused every frame, so reading levels at 60 fps creates no garbage.
+  const samples = new Float32Array(analyser.fftSize);
+
+  function read() {
+    analyser.getFloatTimeDomainData(samples);
+    let sum = 0;
+    for (const sample of samples) sum += sample * sample;
+    return Math.sqrt(sum / samples.length);
+  }
+
+  return { node: analyser, read };
+}
+
 export function createMixer() {
   const decks = { a: createDeck(), b: createDeck() };
   let audioCtx = null;
+  let masterMeter = null;
   let crossfader = 0.5;
   const listeners = new Set();
 
@@ -56,10 +74,16 @@ export function createMixer() {
   function ensureAudioGraph() {
     if (!audioCtx) {
       audioCtx = new AudioContext();
+      masterMeter = createLevelMeter(audioCtx);
+      masterMeter.node.connect(audioCtx.destination);
       for (const deck of Object.values(decks)) {
         const source = audioCtx.createMediaElementSource(deck.audio);
         deck.gainNode = audioCtx.createGain();
-        source.connect(deck.gainNode).connect(audioCtx.destination);
+        deck.meter = createLevelMeter(audioCtx);
+        // Pre-fader meter: shows the track's own level even when it is faded out,
+        // like the channel meters on a real DJ controller.
+        source.connect(deck.meter.node);
+        source.connect(deck.gainNode).connect(masterMeter.node);
       }
       applyGains();
     }
@@ -122,6 +146,13 @@ export function createMixer() {
     notify();
   }
 
+  // The scene reads this on every animation frame. It is a plain call, not part
+  // of the snapshot: 60 updates a second would re-render React all the time.
+  function getLevels() {
+    if (!audioCtx) return { a: 0, b: 0, master: 0 };
+    return { a: decks.a.meter.read(), b: decks.b.meter.read(), master: masterMeter.read() };
+  }
+
   function getState() {
     return snapshot;
   }
@@ -132,5 +163,5 @@ export function createMixer() {
     return () => listeners.delete(listener);
   }
 
-  return { loadTrack, play, pause, setCrossfader, setVolume, getState, subscribe };
+  return { loadTrack, play, pause, setCrossfader, setVolume, getLevels, getState, subscribe };
 }
