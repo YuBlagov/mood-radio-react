@@ -13,6 +13,14 @@ function clamp01(value) {
   return Math.min(1, Math.max(0, value));
 }
 
+// Equal-power crossfade: at the centre both decks sit at ~0.707, not 0.5,
+// so the mix stays equally loud while one mood fades into the other.
+// A pure function with no Web Audio inside, so tests can run it in Node.
+export function equalPowerGains(x, volumeA = 1, volumeB = 1) {
+  const angle = (clamp01(x) * Math.PI) / 2;
+  return { gainA: Math.cos(angle) * volumeA, gainB: Math.sin(angle) * volumeB };
+}
+
 // Measures how loud a signal is right now as RMS: 0 is silence, ~0.3 is loud music.
 function createLevelMeter(audioCtx) {
   const analyser = audioCtx.createAnalyser();
@@ -120,13 +128,9 @@ export function createMixer() {
     return play(deckKey);
   }
 
-  // Equal-power crossfade: at the centre both decks sit at ~0.707, not 0.5,
-  // so the mix stays equally loud while one mood fades into the other.
   function applyGains() {
     if (!audioCtx) return;
-    const angle = (crossfader * Math.PI) / 2;
-    const gainA = Math.cos(angle) * decks.a.volume;
-    const gainB = Math.sin(angle) * decks.b.volume;
+    const { gainA, gainB } = equalPowerGains(crossfader, decks.a.volume, decks.b.volume);
     const now = audioCtx.currentTime;
     // Glide over ~30 ms instead of jumping: an instant gain change clicks.
     decks.a.gainNode.gain.setTargetAtTime(gainA, now, 0.01);
