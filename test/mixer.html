@@ -83,6 +83,10 @@
       font-size: 12px;
       overflow-x: auto;
     }
+    meter {
+        width: 100%;
+        height: 14px;
+    }
   </style>
 </head>
 <body>
@@ -96,6 +100,10 @@
       <section class="deck" aria-labelledby="deck-a-heading">
         <h2 id="deck-a-heading">Deck A</h2>
         <p id="title-a">Empty</p>
+        <label>
+          Level A
+          <meter id="level-a" data-deck="a" min="0" max="1" value="0"></meter>
+        </label>
         <button type="button" class="toggle" data-deck="a" disabled>Play</button>
         <label>
           Volume A
@@ -106,6 +114,10 @@
       <section class="deck" aria-labelledby="deck-b-heading">
         <h2 id="deck-b-heading">Deck B</h2>
         <p id="title-b">Empty</p>
+        <label>
+          Level B
+          <meter id="level-b" data-deck="b" min="0" max="1" value="0"></meter>
+        </label>
         <button type="button" class="toggle" data-deck="b" disabled>Play</button>
         <label>
           Volume B
@@ -113,6 +125,11 @@
         </label>
       </section>
     </div>
+
+    <label>
+      Master
+      <meter class="level" data-deck="master" min="0" max="1" value="0"></meter>
+    </label>
 
     <label>
       Crossfader (A ← → B)

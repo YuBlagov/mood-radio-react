@@ -115,3 +115,26 @@ for (const slider of document.querySelectorAll(".volume")) {
 crossfader.addEventListener("input", () => {
     mixer.setCrossfader(crossfader.value / 100);
 });
+
+// Ears hear loudness logarithmically, so real meters show decibels, not raw RMS.
+// -48 dB (barely audible) maps to an empty bar, 0 dB (full scale) to a full one.
+function toMeterValue(rms) {
+    const db = 20 * Math.log10(Math.max(rms, 1e-6));
+    return clamp((db + 48) / 48);
+}
+
+function clamp(value) {
+    return Math.min(1, Math.max(0, value));
+}
+
+const meters = document.querySelectorAll(".level");
+
+function drawLevels() {
+    const levels = mixer.getLevels();
+    for (const meter of meters) {
+        meter.value = toMeterValue(levels[meter.dataset.deck]);
+    }
+    requestAnimationFrame(drawLevels);
+}
+
+requestAnimationFrame(drawLevels);
