@@ -9,7 +9,7 @@ const APP_NAME = "MoodRadio";
 // Mirrors stay here, not on the track, so the shared track shape stays source-neutral.
 const artworkMirrorsById = new Map();
 
-function toTrack(t) {
+export function toTrack(t) {
   artworkMirrorsById.set(t.id, t.artwork?.mirrors ?? []);
   return {
     id: t.id,
@@ -30,7 +30,7 @@ function toTrack(t) {
 const MIN_DURATION_SEC = 30;
 const MAX_DURATION_SEC = 15 * 60;
 
-function isPlayable(t) {
+export function isPlayable(t) {
   return Boolean(
     t?.is_streamable &&
     !t.is_stream_gated &&
