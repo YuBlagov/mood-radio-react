@@ -25,6 +25,21 @@ function toTrack(t) {
   };
 }
 
+
+// Search returns everything, including 3-hour DJ mixes, 5-second sketches
+// and paid tracks. A record on our shelf should be a real, free, single track.
+const MIN_DURATION_SEC = 30;
+const MAX_DURATION_SEC = 15 * 60;
+
+function isPlayable(t) {
+  return Boolean(
+    t?.is_streamable &&
+    !t.is_stream_gated &&
+    t.duration >= MIN_DURATION_SEC &&
+    t.duration <= MAX_DURATION_SEC
+  );
+}
+
 async function fetchTracksForMood(mood) {
   const ids = mood.audius?.trackIds ?? [];
   if (ids.length === 0) return [];
@@ -39,7 +54,7 @@ async function fetchTracksForMood(mood) {
   const { data } = await res.json();
 
   const byId = new Map(
-    data.filter((t) => t?.is_streamable).map((t) => [t.id, toTrack(t)])
+    data.filter(isPlayable).map((t) => [t.id, toTrack(t)])
   );
   // Audius answers in its own order and silently drops unknown IDs:
   // put tracks back in our curated order and skip the missing ones.
@@ -60,6 +75,21 @@ export function getTracksForMood(mood) {
     tracksByMoodId.set(mood.id, request);
   }
   return tracksByMoodId.get(mood.id);
+}
+
+// `signal` lets the caller cancel a search that is no longer needed,
+// e.g. when the user keeps typing and a newer query replaces this one.
+export async function searchTracks(query, { limit = 20, signal } = {}) {
+  const text = query.trim();
+  if (!text) return [];
+
+  const params = new URLSearchParams({ query: text, limit: String(limit), app_name: APP_NAME });
+  const res = await fetch(`${API}/tracks/search?${params}`, { signal });
+  if (!res.ok) {
+    throw new Error(`Audius search failed: ${res.status}`);
+  }
+  const { data } = await res.json();
+  return data.filter(isPlayable).map(toTrack);
 }
 
 export function getArtworkMirrors(track) {
