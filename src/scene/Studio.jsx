@@ -1,24 +1,10 @@
-import { useRef } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas } from "@react-three/fiber";
+import Room from "./Room.jsx";
 
 // Values below come from docs/prototype so the room is lit the same way.
 const ROOM_COLOR = "#1a1e29";
 const LOOK_AT = [0, 0.3, -0.1];
 
-// Temporary: proves that rendering, light and shadows work. Replaced by the room next.
-function TestCube() {
-  const ref = useRef();
-  // Runs every frame outside React: we change the object directly, no re-render.
-  useFrame((_, delta) => {
-    ref.current.rotation.y += delta * 0.6;
-  });
-  return (
-    <mesh ref={ref} position={[0, 0.15, 0]} castShadow>
-      <boxGeometry args={[0.3, 0.3, 0.3]} />
-      <meshStandardMaterial color="#ff8080" />
-    </mesh>
-  );
-}
 
 export default function Studio() {
   return (
@@ -50,11 +36,7 @@ export default function Studio() {
       />
       <directionalLight position={[1.5, 1.2, -1]} color="#8fa6ff" intensity={0.6} />
 
-      <TestCube />
-      <mesh rotation-x={-Math.PI / 2} receiveShadow>
-        <planeGeometry args={[4, 4]} />
-        <meshStandardMaterial color="#5a6276" />
-      </mesh>
+      <Room />
     </Canvas>
   );
 }
