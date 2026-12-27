@@ -1,0 +1,63 @@
+/* Studio page: a light page with the dark 3D room as a rounded window in it,
+   the same layout as docs/prototype. */
+:root {
+  --bg: #e3e7ee;
+  --ink: #12162a;
+  --muted: #596178;
+  --room: #1a1e29;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.55 "Familjen Grotesk", system-ui, sans-serif;
+}
+
+.band {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: clamp(20px, 3vw, 40px) max(4vw, 16px);
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: clamp(36px, 5.4vw, 64px);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.lead {
+  margin: 0;
+  font-size: clamp(18px, 2vw, 22px);
+  color: var(--muted);
+}
+
+.studio {
+  position: relative;
+  height: clamp(520px, 74vh, 780px);
+  margin-top: 24px;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--room);
+  box-shadow: 0 30px 60px rgba(18, 22, 42, 0.3);
+}
+
+.studio canvas {
+  display: block;
+  /* The scene handles drags itself (faders, jog wheels), so the browser must not scroll or zoom on touch. */
+  touch-action: none;
+}
+
+.studio-loading {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  margin: 0;
+  color: #9aa3b8;
+}
