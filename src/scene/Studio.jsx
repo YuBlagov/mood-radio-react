@@ -3,6 +3,7 @@ import { Canvas, useThree } from "@react-three/fiber";
 import { Object3D, PMREMGenerator } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import Room from "./Room.jsx";
+import Shelf from "./Shelf.jsx";
 
 // Values below come from docs/prototype so the room is lit the same way.
 const ROOM_COLOR = "#1a1e29";
@@ -78,6 +79,7 @@ export default function Studio() {
       <directionalLight position={[1.5, 1.2, -1]} color="#8fa6ff" intensity={0.6} />
 
       <Room />
+      <Shelf />
     </Canvas>
   );
 }
