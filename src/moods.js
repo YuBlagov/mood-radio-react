@@ -2,11 +2,15 @@
 // `audius` holds, per mood, the exact Audius `mood`/`genre` filter strings
 // (fallback for finding more tracks) and the hand-picked track IDs.
 
+// `color` is tuned for the dark 3D room (spines, wall glow), so it is bright and saturated.
+// `subtitle` is printed on the cover. `bpm` is a fallback tempo for the controller
+// screen when an Audius track has no BPM of its own.
+
 // `icon` is a placeholder stand-in for a future hand-drawn illustration
 // per mood (see design reference) — swap for an <img> once art is ready.
 export const MOODS = [
   {
-    id: "happy", title: "Happy", query: "feel good upbeat", color: "#FFF89A",
+    id: "happy", title: "Happy", subtitle: "sun on your face", query: "feel good upbeat", color: "#FFC23D", bpm: 118,
     audius: {
       moods: ["Upbeat", "Excited"],
       genres: ["Pop", "Funk", "Disco", "Tropical House", "Future Bass"],
@@ -14,7 +18,7 @@ export const MOODS = [
     },
   },
   {
-    id: "sad", title: "Sad", query: "sad", color: "#8FA6C4",
+    id: "sad", title: "Sad", subtitle: "rain on the window", query: "sad", color: "#6F8DBB", bpm: 72,
     audius: {
       moods: ["Melancholy", "Yearning"],
       genres: ["Alternative", "Folk", "Acoustic", "Pop", "Lo-Fi"],
@@ -22,7 +26,7 @@ export const MOODS = [
     },
   },
   {
-    id: "chill", title: "Chill", query: "chill", color: "#AAC4FF",
+    id: "chill", title: "Chill", subtitle: "a slow evening tide", query: "chill", color: "#7DB8FF", bpm: 88,
     audius: {
       moods: ["Easygoing", "Peaceful", "Cool"],
       genres: ["Lo-Fi", "Downtempo"],
@@ -30,7 +34,7 @@ export const MOODS = [
     },
   },
   {
-    id: "energetic", title: "Energetic", query: "workout gym motivation", color: "#F5B971",
+    id: "energetic", title: "Energetic", subtitle: "faster than your feet", query: "workout gym motivation", color: "#FF6A2B", bpm: 128,
     audius: {
       moods: ["Energizing", "Fiery", "Aggressive"],
       genres: ["Drum & Bass", "Techno"],
@@ -38,7 +42,7 @@ export const MOODS = [
     },
   },
   {
-    id: "romantic", title: "Romantic", query: "romantic love", color: "#F5B0CB",
+    id: "romantic", title: "Romantic", subtitle: "two hearts, one song", query: "romantic love", color: "#FF6F9E", bpm: 96,
     audius: {
       moods: ["Romantic", "Sensual", "Tender"],
       genres: ["R&B/Soul", "Pop"],
@@ -46,7 +50,7 @@ export const MOODS = [
     },
   },
   {
-    id: "focus", title: "Focus", query: "focus instrumental", color: "#8FD8D2",
+    id: "focus", title: "Focus", subtitle: "lock in, tune out", query: "focus instrumental", color: "#18A99C", bpm: 80,
     audius: {
       moods: ["Peaceful", "Easygoing", "Sophisticated"],
       genres: ["Ambient", "Instrumental", "Lo-Fi", "Classical"],
@@ -54,7 +58,7 @@ export const MOODS = [
     },
   },
   {
-    id: "party", title: "Party", query: "party dance hits", color: "#FF8080",
+    id: "party", title: "Party", subtitle: "lights down, volume up", query: "party dance hits", color: "#B061FF", bpm: 124,
     audius: {
       moods: ["Energizing", "Excited", "Upbeat"],
       genres: ["House", "Tech House", "Disco"],
@@ -62,7 +66,7 @@ export const MOODS = [
     },
   },
   {
-    id: "calm", title: "Calm", query: "calm ambient", color: "#CAABD8",
+    id: "calm", title: "Calm", subtitle: "breathe in, breathe out", query: "calm ambient", color: "#B69CF2", bpm: 64,
     audius: {
       moods: ["Peaceful", "Tender"],
       genres: ["Ambient", "World", "Devotional", "Instrumental"],
@@ -70,7 +74,7 @@ export const MOODS = [
     },
   },
   {
-    id: "nostalgic", title: "Nostalgic", query: "throwback nostalgia", color: "#90C8AC",
+    id: "nostalgic", title: "Nostalgic", subtitle: "rewind the tape", query: "throwback nostalgia", color: "#FF7A6B", bpm: 100,
     audius: {
       // Retro sound is a genre thing, and Synthpop often has no mood, so no mood filter here.
       moods: [],
@@ -79,7 +83,7 @@ export const MOODS = [
     },
   },
   {
-    id: "latenight", title: "Late night", query: "late night deep house", color: "#9EA3E0", icon: "moon",
+    id: "latenight", title: "Late night", subtitle: "city lights, low bass", query: "late night deep house", color: "#5C6CFF", bpm: 118, icon: "moon",
     audius: {
       moods: ["Cool", "Sensual", "Brooding"],
       genres: ["Deep House", "Downtempo", "Synthpop"],
