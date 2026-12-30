@@ -3,6 +3,7 @@ import { RoundedBox } from "@react-three/drei";
 import { woodTexture } from "./textures.js";
 import { MOODS } from "../moods.js";
 import Sleeve from "./Sleeve.jsx";
+import { useFontReady } from "./useFontReady.js";
 
 // Sizes from docs/prototype, in metres. Sleeves stand on the plank, so they import these.
 const PLANK = { width: 1.5, thickness: 0.035, depth: 0.24, y: 0.44, z: -0.33 };
@@ -20,6 +21,7 @@ function sleeveX(index) {
 }
 
 export default function Shelf() {
+  const fontReady = useFontReady();
   // Lighter wood than the desk and another seed, so the two don't look like one board.
   const plankTexture = useMemo(() => woodTexture("#a88964", "50,32,18", 11), []);
 
@@ -49,7 +51,7 @@ export default function Shelf() {
         <meshBasicMaterial color="#6f7fb8" />
       </mesh>
 
-      {MOODS.map((mood, index) => (
+      {fontReady && MOODS.map((mood, index) => (
         <Sleeve key={mood.id} mood={mood} position={[sleeveX(index), SHELF_TOP_Y, SHELF_Z]} />
       ))}
     </group>
