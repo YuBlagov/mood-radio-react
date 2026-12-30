@@ -1,6 +1,8 @@
 import { useMemo } from "react";
 import { RoundedBox } from "@react-three/drei";
 import { woodTexture } from "./textures.js";
+import { MOODS } from "../moods.js";
+import Sleeve from "./Sleeve.jsx";
 
 // Sizes from docs/prototype, in metres. Sleeves stand on the plank, so they import these.
 const PLANK = { width: 1.5, thickness: 0.035, depth: 0.24, y: 0.44, z: -0.33 };
@@ -8,6 +10,14 @@ export const SHELF_TOP_Y = PLANK.y + PLANK.thickness / 2;
 export const SHELF_Z = PLANK.z;
 
 const BRACKET_X = [-0.6, 0.6];
+
+// Distance between sleeve centres: a little more than a sleeve's thickness.
+const SLEEVE_SPACING = 0.046;
+
+function sleeveX(index) {
+  // Centres the row: the middle of the row lands at x = 0.
+  return (index - (MOODS.length - 1) / 2) * SLEEVE_SPACING;
+}
 
 export default function Shelf() {
   // Lighter wood than the desk and another seed, so the two don't look like one board.
@@ -38,6 +48,10 @@ export default function Shelf() {
         <boxGeometry args={[1.42, 0.006, 0.01]} />
         <meshBasicMaterial color="#6f7fb8" />
       </mesh>
+
+      {MOODS.map((mood, index) => (
+        <Sleeve key={mood.id} mood={mood} position={[sleeveX(index), SHELF_TOP_Y, SHELF_Z]} />
+      ))}
     </group>
   );
 }
